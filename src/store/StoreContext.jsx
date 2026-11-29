@@ -1,25 +1,23 @@
-import React, { createContext, useContext, useMemo, useReducer } from 'react';
-import { ORDENES_INICIALES, PRODUCTOS_INICIALES, USUARIOS_INICIALES } from '../data/seed';
-import { api, roleLabel, statusApiValue, statusLabel } from '../services/api';
-
-const StoreContext = createContext(null);
-
-const read = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+import React,{createContext,useContext,useMemo,useReducer,useCallback,useRef} from 'react';
+import {api,roleLabel,statusApiValue,statusLabel} from '../services/api';
+const StoreContext=createContext(null);
+const initialState=()=>{
+ // Remove secrets and stale role data left by EP2. Never trust persisted identity.
+ ['cg2_session','cg2_users','cg2_orders','cg2_products'].forEach(k=>localStorage.removeItem(k));
+ let cart=[];try{cart=JSON.parse(localStorage.getItem('cg3_cart'))||[];}catch{}
+ if(!Array.isArray(cart))cart=[];
+ cart=cart.filter(x=>Number.isInteger(x.id)&&Number.isInteger(x.quantity)&&x.quantity>0);
+ return {products:[],users:[],orders:[],cart,session:null,authReady:false,loading:true,error:''};
 };
-
-const initialState = () => ({
-  products: read('cg2_products', PRODUCTOS_INICIALES),
-  users: read('cg2_users', USUARIOS_INICIALES),
-  orders: read('cg2_orders', ORDENES_INICIALES),
-  cart: read('cg2_cart', []),
-  session: read('cg2_session', null),
-});
-
+const sessionOf=u=>({id:u.id,nombre:u.nombre,correo:u.correo,tipo:roleLabel(u.tipo),expiresAt:u.expiresAt});
+const orderOf=o=>({...o,estado:statusLabel(o.estado),items:o.detalles.reduce((sum,d)=>sum+d.cantidad,0)});
 export function storeReducer(state, action) {
   switch (action.type) {
-    case 'LOGIN': return { ...state, session: action.payload };
-    case 'LOGOUT': return { ...state, session: null };
+    case 'LOGIN': return { ...state, session: action.payload, authReady:true, users:[], orders:[] };
+    case 'SESSION': return {...state,session:action.payload,authReady:true,...(state.session?.tipo !== action.payload?.tipo || state.session?.id !== action.payload?.id ? {users:[],orders:[]} : {})};
+    case 'ERROR': return {...state,error:action.payload};
+    case 'LOADING': return {...state,loading:action.payload};
+    case 'LOGOUT': return { ...state, session:null,authReady:true,users:[],orders:[],cart:[] };
     case 'HYDRATE_PRODUCTS': return { ...state, products: action.payload };
     case 'HYDRATE_USERS': return { ...state, users: action.payload };
     case 'HYDRATE_ORDERS': return { ...state, orders: action.payload };
@@ -57,47 +55,60 @@ export function storeReducer(state, action) {
         : state.session;
       return { ...state, session, users: exists ? state.users.map((item) => item.id === user.id ? user : item) : [...state.users, user] };
     }
-    case 'DELETE_USER': return { ...state, users: state.users.filter((item) => item.id !== action.payload), session: state.session?.id === action.payload ? null : state.session };
+    case 'DELETE_USER': return { ...state, users:state.users.filter(item=>item.id!==action.payload) };
     case 'UPDATE_ORDER_STATUS': return { ...state, orders: state.orders.map((order) => order.id === action.payload.id ? { ...order, estado: action.payload.estado } : order) };
     case 'ADD_ORDER': return { ...state, orders: [...state.orders, action.payload], cart: [] };
     default: return state;
   }
 }
 
-export function StoreProvider({ children }) {
-  const [state, dispatch] = useReducer(storeReducer, undefined, initialState);
-  React.useEffect(() => { api.products().then((products) => dispatch({ type: 'HYDRATE_PRODUCTS', payload: products })).catch(() => null); }, []);
-  React.useEffect(() => {
-    if (!state.session?.token) return;
-    api.orders(state.session.token)
-      .then((orders) => dispatch({ type: 'HYDRATE_ORDERS', payload: orders.map((order) => ({ ...order, estado: statusLabel(order.estado), items: order.detalles.reduce((sum, line) => sum + line.cantidad, 0) })) }))
-      .catch(() => null);
-  }, [state.session?.token]);
-  React.useEffect(() => {
-    if (state.session?.tipo !== 'Administrador' || !state.session?.token) return;
-    api.users(state.session.token).then((users) => dispatch({ type: 'HYDRATE_USERS', payload: users.map((user) => ({ ...user, tipo: roleLabel(user.rol) })) })).catch(() => null);
-  }, [state.session?.tipo, state.session?.token]);
-  React.useEffect(() => localStorage.setItem('cg2_products', JSON.stringify(state.products)), [state.products]);
-  React.useEffect(() => localStorage.setItem('cg2_users', JSON.stringify(state.users)), [state.users]);
-  React.useEffect(() => localStorage.setItem('cg2_orders', JSON.stringify(state.orders)), [state.orders]);
-  React.useEffect(() => localStorage.setItem('cg2_cart', JSON.stringify(state.cart)), [state.cart]);
-  React.useEffect(() => state.session ? localStorage.setItem('cg2_session', JSON.stringify(state.session)) : localStorage.removeItem('cg2_session'), [state.session]);
-  const actions = useMemo(() => ({
-    async login(form) { const user = await api.login(form); const session = { id: user.id, nombre: user.nombre, tipo: roleLabel(user.tipo), token: user.token, correo: user.correo }; dispatch({ type: 'LOGIN', payload: session }); return session; },
-    async register(form) { const user = await api.register(form); const saved = { id: user.id, nombre: user.nombre, apellidos: form.apellidos, correo: user.correo, tipo: roleLabel(user.tipo), clave: form.clave }; dispatch({ type: 'ADD_USER', payload: saved }); return saved; },
-    async createOrder() { const order = await api.createOrder(state.cart, state.session?.token); const adapted = { ...order, estado: statusLabel(order.estado), items: order.detalles.reduce((sum, line) => sum + line.cantidad, 0) }; dispatch({ type: 'ADD_ORDER', payload: adapted }); return adapted; },
-    async saveProduct(product) { const saved = await api.saveProduct(product, state.session?.token); dispatch({ type: 'SAVE_PRODUCT', payload: saved }); return saved; },
-    async deleteProduct(id) { await api.deleteProduct(id, state.session?.token); dispatch({ type: 'DELETE_PRODUCT', payload: id }); },
-    async saveUser(user) { const payload = { ...user, rol: user.tipo?.toUpperCase() }; const saved = await api.saveUser(payload, state.session?.token); const mapped = { ...saved, tipo: roleLabel(saved.rol) }; dispatch({ type: 'SAVE_USER', payload: mapped }); return mapped; },
-    async deleteUser(id) { await api.deleteUser(id, state.session?.token); dispatch({ type: 'DELETE_USER', payload: id }); },
-    async updateOrderStatus(id, estado) { const updated = await api.updateOrderStatus(id, statusApiValue(estado), state.session?.token); dispatch({ type: 'UPDATE_ORDER_STATUS', payload: { id: updated.id, estado: statusLabel(updated.estado) } }); return updated; },
-  }), [state.cart, state.session?.token]);
-  const value = useMemo(() => ({ state, dispatch, actions }), [state, actions]);
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
-}
 
-export const useStore = () => {
-  const context = useContext(StoreContext);
-  if (!context) throw new Error('useStore debe usarse dentro de StoreProvider');
-  return context;
-};
+export function StoreProvider({children}){
+ const [state,dispatch]=useReducer(storeReducer,undefined,initialState);
+ const generation=useRef(0);
+ const fail=useCallback(error=>dispatch({type:'ERROR',payload:error.message}),[]);
+ const clearSession=useCallback(()=>{generation.current++;dispatch({type:'LOGOUT'});},[]);
+ const refreshProducts=useCallback(async()=>{dispatch({type:'LOADING',payload:true});try{const products=await api.products();dispatch({type:'HYDRATE_PRODUCTS',payload:products});return products;}finally{dispatch({type:'LOADING',payload:false});}},[]);
+ React.useEffect(()=>{
+  let active=true; const bootGeneration=generation.current;
+  api.me().then(u=>{if(active&&bootGeneration===generation.current)dispatch({type:'SESSION',payload:sessionOf(u)});}).catch(e=>{if(active&&bootGeneration===generation.current){dispatch({type:'SESSION',payload:null});if(e.status!==401)fail(e);}});
+  refreshProducts().catch(fail);
+  const unauthorized=()=>{clearSession();dispatch({type:'ERROR',payload:'Tu sesión venció. Inicia sesión nuevamente.'});};
+  window.addEventListener('cg:unauthorized',unauthorized);
+  return ()=>{active=false;window.removeEventListener('cg:unauthorized',unauthorized);};
+ },[clearSession,fail,refreshProducts]);
+ React.useEffect(()=>{
+  if(!state.session)return;
+  let active=true;const current=++generation.current;
+  api.orders().then(orders=>{if(active&&current===generation.current)dispatch({type:'HYDRATE_ORDERS',payload:orders.map(orderOf)});}).catch(e=>{if(active)fail(e);});
+  if(state.session.tipo==='Administrador')api.users().then(users=>{if(active&&current===generation.current)dispatch({type:'HYDRATE_USERS',payload:users.map(u=>({...u,tipo:roleLabel(u.rol)}))});}).catch(e=>{if(active)fail(e);});
+  return ()=>{active=false;};
+ },[state.session?.id,state.session?.tipo,fail]);
+ React.useEffect(()=>{
+  if(!state.session)return;
+  let active=true;
+  const expiresAt=state.session.expiresAt;
+  if(!Number.isFinite(expiresAt)||expiresAt<=Date.now()){clearSession();return;}
+  const timer=setTimeout(()=>{api.refresh().then(u=>{if(active)dispatch({type:'SESSION',payload:sessionOf(u)});}).catch(e=>{if(active){clearSession();fail(e);}});},Math.max(1000,expiresAt-Date.now()-60000));
+  const onFocus=()=>api.me().then(u=>{if(active)dispatch({type:'SESSION',payload:sessionOf(u)});}).catch(e=>{if(active){clearSession();fail(e);}});
+  window.addEventListener('focus',onFocus);
+  return ()=>{active=false;clearTimeout(timer);window.removeEventListener('focus',onFocus);};
+ },[state.session?.id,state.session?.expiresAt,clearSession,fail]);
+ React.useEffect(()=>{localStorage.setItem('cg3_cart',JSON.stringify(state.cart));},[state.cart]);
+ const actions=useMemo(()=>({
+  async login(form){const u=await api.login(form);generation.current++;const session=sessionOf(u);dispatch({type:'LOGIN',payload:session});dispatch({type:'ERROR',payload:''});return session;},
+  async logout(){try{await api.logout();clearSession();}catch(e){if(e.status===401)clearSession();else fail(new Error('No se pudo cerrar la sesión en el servidor. Vuelve a intentar.'));}},
+  async register(form){await api.register(form);},
+  async createOrder(delivery,total){const o=orderOf(await api.createOrder(state.cart,delivery,total));dispatch({type:'ADD_ORDER',payload:o});await refreshProducts().catch(fail);return o;},
+  async saveProduct(product){const saved=await api.saveProduct(product);dispatch({type:'SAVE_PRODUCT',payload:saved});},
+  async deleteProduct(id){await api.deleteProduct(id);dispatch({type:'DELETE_PRODUCT',payload:id});},
+  async saveUser(user){const payload={...user,rol:user.tipo?.toUpperCase()};if(!payload.clave)delete payload.clave;delete payload.tipo;const saved=await api.saveUser(payload);dispatch({type:'SAVE_USER',payload:{...saved,tipo:roleLabel(saved.rol)}});if(saved.id===state.session?.id){try{const me=await api.me();dispatch({type:'SESSION',payload:sessionOf(me)});}catch{clearSession();}}},
+  async deleteUser(id){await api.deleteUser(id);dispatch({type:'DELETE_USER',payload:id});},
+  async updateOrderStatus(id,status){const o=orderOf(await api.updateOrderStatus(id,statusApiValue(status)));dispatch({type:'UPDATE_ORDER_STATUS',payload:{id:o.id,estado:o.estado}});await refreshProducts().catch(fail);return o;},
+  async retry(){dispatch({type:'ERROR',payload:''});await refreshProducts().catch(fail);if(state.session)try{const orders=await api.orders();dispatch({type:'HYDRATE_ORDERS',payload:orders.map(orderOf)});if(state.session.tipo==='Administrador'){const users=await api.users();dispatch({type:'HYDRATE_USERS',payload:users.map(u=>({...u,tipo:roleLabel(u.rol)}))});}}catch(e){fail(e);}},
+  clearError(){dispatch({type:'ERROR',payload:''});},
+ }),[state.cart,state.session?.id,state.session?.tipo,refreshProducts,fail,clearSession]);
+ return <StoreContext.Provider value={{state,dispatch,actions}}>{children}</StoreContext.Provider>;
+}
+export function useStore(){const context=useContext(StoreContext);if(!context)throw new Error('useStore debe usarse dentro de StoreProvider');return context;}
+

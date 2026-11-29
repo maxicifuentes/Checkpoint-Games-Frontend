@@ -2,18 +2,20 @@ import React, { useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../store/StoreContext';
 import { money } from '../utils/appUtils';
+import { nextStatuses } from '../services/api';
+import ConnectionStatus from '../components/ConnectionStatus';
 
 const dateLabel = (value) => value ? new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(value)) : 'Sin fecha';
 
 export function AdminLayout() {
-  const { state } = useStore();
+  const { state, actions } = useStore();
   const location = useLocation();
-  const links = [['/admin','bi-grid','Resumen'],['/admin/productos','bi-box','Productos'],['/admin/usuarios','bi-people','Usuarios'],['/admin/ordenes','bi-receipt','Órdenes']];
+  const links = [['/admin','bi-grid','Resumen'],['/admin/reportes','bi-pie-chart','Reportes'],['/admin/productos','bi-box','Productos'],['/admin/usuarios','bi-people','Usuarios'],['/admin/ordenes','bi-receipt','Órdenes']];
   const visibleLinks = state.session?.tipo === 'Vendedor'
     ? links.filter(([to]) => to === '/admin/productos' || to === '/admin/ordenes')
     : links;
-  if (state.session?.tipo === 'Vendedor' && location.pathname === '/admin') return <Navigate to="/admin/productos" replace />;
-  return <div className="admin-shell"><aside className="admin-sidebar"><Link className="brand" to="/"><span className="brand-mark"><i className="bi bi-controller" /></span><span>CHECKPOINT <b>GAMES</b></span></Link><div className="admin-user"><span>{state.session?.nombre?.[0]}</span><div><strong>{state.session?.nombre}</strong><small>{state.session?.tipo}</small></div></div><nav>{visibleLinks.map(([to,icon,label]) => <NavLink key={to} to={to} end={to === '/admin'}><i className={`bi ${icon}`} />{label}</NavLink>)}</nav><Link className="back-store" to="/"><i className="bi bi-arrow-left" /> Volver a la tienda</Link></aside><main className="admin-content"><Outlet /></main></div>;
+  if (state.session?.tipo === 'Vendedor' && location.pathname.replace(/\/+$/, '') === '/admin') return <Navigate to="/admin/productos" replace />;
+  return <div className="admin-shell"><aside className="admin-sidebar"><Link className="brand" to={state.session?.tipo === 'Vendedor' ? '/admin/productos' : '/'}><span className="brand-mark"><i className="bi bi-controller" /></span><span>CHECKPOINT <b>GAMES</b></span></Link><div className="admin-user"><span>{state.session?.nombre?.[0]}</span><div><strong>{state.session?.nombre}</strong><small>{state.session?.tipo}</small></div></div><nav>{visibleLinks.map(([to,icon,label]) => <NavLink key={to} to={to} end={to === '/admin'}><i className={`bi ${icon}`} />{label}</NavLink>)}</nav>{state.session?.tipo !== 'Vendedor' && <Link className="back-store" to="/"><i className="bi bi-arrow-left" /> Volver a la tienda</Link>}<button className="btn btn-outline-light mt-3" onClick={actions.logout}>Salir · {state.session?.nombre}</button></aside><main className="admin-content"><ConnectionStatus /><Outlet /></main></div>;
 }
 
 export function AdminDashboard() {
@@ -48,13 +50,13 @@ export function AdminUsers() {
   const [form, setForm] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const edit = (user) => { setForm({ ...user }); setError(''); setMessage(''); };
+  const edit = (user) => { setForm({ ...user, clave:'' }); setError(''); setMessage(''); };
   const change = (event) => setForm({ ...form, [event.target.name]: event.target.value });
   const submit = async (event) => {
     event.preventDefault();
     const user = { ...form, nombre: form.nombre.trim(), apellidos: form.apellidos.trim(), correo: form.correo.trim().toLowerCase() };
-    if (!user.nombre || !user.apellidos || !/^\S+@\S+\.\S+$/.test(user.correo) || user.clave.length < 4) {
-      setError('Completa nombre, apellidos, correo válido y una contraseña de al menos 4 caracteres.'); return;
+    if (!user.nombre || !user.apellidos || !/^\S+@\S+\.\S+$/.test(user.correo) || ((!user.id || user.clave) && (user.clave.length < 8 || user.clave.length > 72))) {
+      setError('Completa nombre, apellidos, correo válido y una contraseña de 8 a 72 caracteres al crear. Al editar, déjala vacía para conservarla.'); return;
     }
     if (state.users.some((item) => item.id !== user.id && item.correo.toLowerCase() === user.correo)) {
       setError('Este correo ya está registrado.'); return;
@@ -71,19 +73,19 @@ export function AdminUsers() {
     `${user.nombre} ${user.apellidos}`, user.correo, user.tipo, user.region || 'No informada',
     <div className="table-actions" key={user.id}>
       <button className="btn btn-sm btn-primary" onClick={() => edit(user)} aria-label={`Editar ${user.correo}`}>Editar</button>
-      <button className="btn btn-sm btn-outline-danger" disabled={user.id === state.session?.id} onClick={() => remove(user)} aria-label={`Eliminar ${user.correo}`}>Eliminar</button>
+      <button className="btn btn-sm btn-outline-danger" disabled={user.tipo === 'Administrador'} onClick={() => remove(user)} aria-label={`Eliminar ${user.correo}`}>Eliminar</button>
     </div>,
   ]);
   return <section className="admin-card">
     <div className="admin-card-head"><div><span className="eyebrow">Seguridad</span><h1>Usuarios</h1></div><button className="btn btn-primary" onClick={() => edit(emptyUser)}>Nuevo usuario</button></div>
-    {message && <div className="alert alert-success" role="status">{message}</div>}
+    {message && <div className="alert alert-info" role="status">{message}</div>}
     {form && <form onSubmit={submit} noValidate className="p-3 mb-4 border rounded">
       <h2 className="h4">{form.id ? 'Editar usuario' : 'Crear usuario'}</h2>
       <div className="row g-3">
-        {[['nombre', 'Nombre', 'text'], ['apellidos', 'Apellidos', 'text'], ['correo', 'Correo', 'email'], ['clave', 'Contraseña', 'password']].map(([name, label, type]) => <div className="col-md-6" key={name}><label className="form-label" htmlFor={`user-${name}`}>{label}</label><input id={`user-${name}`} name={name} type={type} className="form-control" value={form[name]} onChange={change} required autoComplete={name === 'clave' ? 'new-password' : 'off'} /></div>)}
-        <div className="col-md-6"><label className="form-label" htmlFor="user-tipo">Perfil</label><select id="user-tipo" name="tipo" className="form-select" value={form.tipo} onChange={change} disabled={form.id === state.session?.id}>{['Cliente', 'Vendedor', 'Administrador'].map((role) => <option key={role}>{role}</option>)}</select></div>
+        {[['nombre', 'Nombre', 'text'], ['apellidos', 'Apellidos', 'text'], ['correo', 'Correo', 'email'], ['clave', 'Contraseña', 'password']].map(([name, label, type]) => <div className="col-md-6" key={name}><label className="form-label" htmlFor={`user-${name}`}>{label}</label><input id={`user-${name}`} name={name} type={type} className="form-control" value={form[name] ?? ''} onChange={change} required={name !== 'clave' || !form.id} autoComplete={name === 'clave' ? 'new-password' : 'off'} /></div>)}
+        <div className="col-md-6"><label className="form-label" htmlFor="user-tipo">Perfil</label><select id="user-tipo" name="tipo" className="form-select" value={form.tipo} onChange={change} disabled={form.tipo === 'Administrador'}>{['Cliente', 'Vendedor', 'Administrador'].map((role) => <option key={role}>{role}</option>)}</select></div>
       </div>
-      <p className="form-text">Tu cuenta activa no se puede eliminar ni cambiar de perfil desde esta pantalla.</p>
+      <p className="form-text">Las cuentas administradoras no se eliminan ni degradan. Deja la contraseña vacía al editar para conservarla; cambiar la propia contraseña cierra tus sesiones.</p>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <div className="d-flex gap-2 mt-3"><button type="submit" className="btn btn-primary">Guardar usuario</button><button type="button" className="btn btn-outline-light" onClick={() => { setForm(null); setError(''); }}>Cancelar</button></div>
     </form>}
@@ -101,13 +103,13 @@ export function AdminOrders() {
     catch (error) { setMessage(`No fue posible actualizar la orden: ${error.message}`); }
   };
   return <section className="admin-card"><div className="admin-card-head"><div><span className="eyebrow">Operación</span><h1>Órdenes</h1></div></div>
-    {message && <div className="alert alert-success" role="status">{message}</div>}
-    <AdminTable headers={['N.º', 'Fecha', 'Cliente', 'Estado', 'Ítems', 'Total']} rows={state.orders.slice().reverse().map((order) => [
+    {message && <div className="alert alert-info" role="status">{message}</div>}
+    <AdminTable headers={['N.º', 'Fecha', 'Cliente', 'Estado', 'Ítems', 'Total', 'Detalle']} rows={state.orders.slice().reverse().map((order) => [
       `#${order.id}`, dateLabel(order.fecha), order.cliente,
       canEdit
-        ? <select key={order.id} className="form-select" aria-label={`Estado de orden ${order.id}`} value={order.estado} onChange={(event) => update(order.id, event.target.value)}>{[...new Set([...statuses, order.estado])].map((status) => <option key={status}>{status}</option>)}</select>
+        ? <select key={order.id} className="form-select" aria-label={`Estado de orden ${order.id}`} value={order.estado} onChange={(event) => update(order.id, event.target.value)}>{[order.estado,...nextStatuses(order.estado)].map((status) => <option key={status}>{status}</option>)}</select>
         : <span className="status-pill">{order.estado}</span>,
-      order.items, money(order.total),
+      order.items, money(order.total), <Link key={'detail'+order.id} to={`/admin/ordenes/${order.id}`}>Ver detalle</Link>,
     ])} />
   </section>;
 }

@@ -11,7 +11,7 @@ export const filterProducts = (products, search = '', category = '', onlyOffers 
   return products.filter((product) => {
     const matchesText = `${product.nombre} ${product.codigo} ${product.plataforma}`.toLowerCase().includes(needle);
     const matchesCategory = !category || product.categoria === category;
-    const matchesOffer = !onlyOffers || Boolean(product.precioAnterior);
+    const matchesOffer = !onlyOffers || product.precioAnterior > product.precio;
     return matchesText && matchesCategory && matchesOffer;
   });
 };
@@ -19,7 +19,7 @@ export const filterProducts = (products, search = '', category = '', onlyOffers 
 export const cartTotals = (cart, products) => {
   const lines = cart.map((line) => ({ ...line, product: products.find((product) => product.id === line.id) })).filter((line) => line.product);
   const subtotal = lines.reduce((sum, line) => sum + line.product.precio * line.quantity, 0);
-  const shipping = subtotal === 0 || subtotal >= 50000 ? 0 : 3990;
+  const shipping = lines.length === 0 || subtotal >= 50000 ? 0 : 3990;
   return { lines, subtotal, shipping, total: subtotal + shipping, units: lines.reduce((sum, line) => sum + line.quantity, 0) };
 };
 

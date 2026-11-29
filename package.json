@@ -1,7 +1,7 @@
 {
   "name": "checkpoint-games-react",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "karma start karma.conf.cjs --single-run",
     "test:watch": "karma start karma.conf.cjs",
-    "test:coverage": "karma start karma.conf.cjs --single-run"
+    "test:coverage": "karma start karma.conf.cjs --single-run",
+    "test:e2e": "node tests/e2e.cjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -20,23 +21,24 @@
     "react-router-dom": "latest"
   },
   "devDependencies": {
-    "@testing-library/dom": "latest",
-    "@testing-library/react": "latest",
     "@babel/core": "latest",
     "@babel/preset-env": "latest",
     "@babel/preset-react": "latest",
+    "@testing-library/dom": "latest",
+    "@testing-library/react": "latest",
     "babel-loader": "latest",
     "babel-plugin-istanbul": "latest",
     "esbuild": "latest",
     "jasmine-core": "latest",
     "karma": "latest",
-    "karma-coverage": "latest",
     "karma-chrome-launcher": "latest",
+    "karma-coverage": "latest",
     "karma-esbuild": "latest",
     "karma-jasmine": "latest",
     "karma-jsdom-launcher": "latest",
     "karma-webpack": "latest",
-    "webpack": "latest",
-    "vite": "latest"
+    "playwright": "1.65.1",
+    "vite": "latest",
+    "webpack": "latest"
   }
 }

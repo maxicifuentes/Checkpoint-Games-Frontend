@@ -9,6 +9,7 @@ export default function ProductDetailPage() {
   const { state, dispatch } = useStore();
   const product = state.products.find((item) => item.id === Number(id));
   const [quantity, setQuantity] = useState(1);
+  if (state.loading) return <p role="status" className="container py-5">Cargando producto…</p>;
   if (!product) return <div className="container py-5 empty-state"><h1>Producto no encontrado</h1><Link to="/catalogo" className="btn btn-primary">Volver al catálogo</Link></div>;
   return <>
     <section className="container py-5"><nav aria-label="migas de pan"><ol className="breadcrumb"><li className="breadcrumb-item"><Link to="/catalogo">Catálogo</Link></li><li className="breadcrumb-item active">{product.nombre}</li></ol></nav>

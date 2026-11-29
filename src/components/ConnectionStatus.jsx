@@ -1,0 +1,2 @@
+import React from 'react';import {useStore} from '../store/StoreContext';
+export default function ConnectionStatus(){const {state,actions}=useStore();return <>{state.loading&&<p role="status" className="container pt-3">Cargando catálogo…</p>}{state.error&&<div role="alert" className="container alert alert-warning mt-3">{state.error} <button className="btn btn-sm btn-outline-dark ms-2" onClick={actions.retry}>Reintentar</button><button className="btn btn-sm ms-2" onClick={actions.clearError}>Cerrar aviso</button></div>}</>;}

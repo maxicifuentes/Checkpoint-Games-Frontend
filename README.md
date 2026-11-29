@@ -1,97 +1,43 @@
-# Checkpoint Games - Evaluación Parcial 2
+# Checkpoint Games EP3 — frontend
 
-Migración profesional de la tienda a **React**, con componentes reutilizables, React Router, estado global persistente, Bootstrap 5 y pruebas unitarias con Jasmine + Karma.
+Tienda React integrada con Spring Boot y MySQL. La API es la fuente de productos,
+usuarios y compras. Solo el carrito se guarda en localStorage; la sesión se valida
+con una cookie JWT HttpOnly y el endpoint /auth/me.
 
-## Requisitos cubiertos
+## Inicio
+1. Instalar Node.js 22.12 o superior y Chrome o Edge.
+2. Iniciar el backend siguiendo su README (puerto 8080).
+3. Abrir PowerShell en esta carpeta y ejecutar `.\Start-Frontend.ps1`.
+   Alternativa: `npm ci` y `npm run dev`.
+4. Abrir http://localhost:4173 usando localhost, no 127.0.0.1.
 
-- React con arquitectura por componentes y responsabilidad única.
-- Props en tarjetas, encabezados y tablas; estado en filtros, formularios, checkout y contexto global.
-- Bootstrap 5 más diseño responsivo propio para móvil, tablet y escritorio.
-- Fuente de datos simulada y CRUD persistente en `localStorage`.
-- Rutas públicas: inicio, catálogo, categorías, ofertas, detalle, carrito, checkout, pago exitoso/fallido, acceso, registro, nosotros y contacto.
-- Panel por roles: Administrador y Vendedor; CRUD de productos y usuarios restringido al Administrador; ambos roles actualizan estados de pedidos.
-- 59 pruebas Jasmine/Karma: 10 casos base y 49 adicionales de componentes, navegación, permisos, formularios, CRUD, pagos y persistencia.
-- Reporte HTML y resumen de cobertura en `coverage/` después de ejecutar pruebas.
+La URL predeterminada es http://localhost:8080/api/v1. Para cambiarla, crear
+`.env.local` con `VITE_API_URL=https://servidor/api/v1` y reiniciar/recompilar.
+El backend debe permitir el origen mediante CORS_ORIGINS.
 
-## Instalación y ejecución
+## Permisos
+- Cliente: tienda, checkout y compras propias.
+- Vendedor: solo lista y detalle de productos y órdenes.
+- Administrador: productos, usuarios y gestión de estados de órdenes.
+Los permisos se validan también en la API; modificar localStorage no los concede.
 
-Instalar Node.js LTS (22.12 o posterior; verificado con 24.19). Extraer el ZIP y abrir la terminal dentro de `checkpoint-games-react`, donde está `package.json`. En PowerShell, si `npm` está bloqueado, usar `npm.cmd` en los comandos.
+## Verificación
+`npm test`: 40 pruebas Jasmine/Karma; genera `coverage/`.
+`npm run build`: genera `dist/`.
+`npm run test:e2e`: usa la API y el frontend iniciados, con las cuentas de semilla.
+En Windows requiere Edge; fuera de Windows ejecutar `npx playwright install chromium`.
+El E2E crea una compra y cambia datos: utilizar únicamente una base de demostración
+con stock suficiente. Los resultados y capturas se guardan en `evidence/`.
+La configuración CHROME_BIN permite elegir el navegador de Karma.
 
-```bash
-npm ci
-npm run dev
-```
+## Documentación
+`docs/` contiene ERS EP3, manual con capturas, Excel de APIs, integración e informe
+de pruebas. La cobertura medida es 72,21% sentencias y 81,86% líneas; no es 100%.
+`PRESENTACION.md` incluye un guion de demostración de 15 minutos y preguntas.
 
-Abrir la URL indicada por Vite, normalmente `http://localhost:4173`. Mantener la terminal abierta. No abrir `index.html` con doble clic.
+Repositorio: https://github.com/maxicifuentes/Fullstack
+El paquete local corregido debe publicarse para que el repositorio refleje esta versión.
 
-Para comprobar la versión compilada:
-
-```bash
-npm run build
-npm run preview
-```
-
-La aplicación usa BrowserRouter y se sirve desde la raíz del sitio (`base: /`). Un hosting debe redirigir las rutas de la aplicación a `index.html`. El servidor preview de Vite ya lo hace.
-
-## Pruebas y cobertura
-
-```bash
-npm test
-```
-
-Karma ejecuta las pruebas Jasmine en Chrome o Edge Headless y genera. En Windows detecta el ejecutable; en otras ubicaciones definir `CHROME_BIN`:
-
-- resumen de cobertura en consola;
-- `coverage/coverage-summary.json` y `coverage/coverage-final.json`;
-- `coverage/test-results.json` con cada caso;
-- reporte navegable en `coverage/html/index.html`.
-
-Resultado verificado: **59/59 pruebas aprobadas**, 99,48 % de sentencias, 97,58 % de ramas y 100 % de funciones y líneas instrumentadas.
-
-La medición incluye 20 archivos de aplicación y excluye los tests, las dependencias y `main.jsx` (arranque y CSS). Ver `docs/CASOS_PRUEBA.md`. Los umbrales del proyecto son 95 % de sentencias, funciones y líneas, y 90 % de ramas; la pauta no fija un mínimo porcentual.
-
-## Documentación de entrega
-
-- `docs/ERS_Checkpoint_Games_V2.docx`
-- `docs/Informe_Pruebas_Cobertura_Checkpoint_Games.docx`
-
-## Usuarios de demostración
-
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | `admin@duoc.cl` | `admin1` |
-| Vendedor | `vendedor@duoc.cl` | `venta1` |
-| Cliente | `cliente@gmail.com` | `user1` |
-
-## Pago de demostración
-
-- Cualquier número de 16 dígitos produce una compra exitosa.
-- Un número terminado en `0000` simula un pago rechazado.
-- Nunca utilizar datos bancarios reales. El número de tarjeta no se guarda en el pedido.
-- Al rechazar un pago se conservan carrito y datos de entrega para reintentar.
-- Autenticación, pedidos y contacto son simulaciones frontend; no hay backend ni cobro o envío de correo real.
-
-## Estructura principal
-
-```text
-src/
-  components/    Componentes reutilizables y rutas protegidas
-  data/          Datos simulados de productos, usuarios y órdenes
-  pages/         Vistas públicas y administrativas
-  store/         Estado global, persistencia y operaciones CRUD
-  utils/         Filtros, totales, validación y creación de órdenes
-  checkpoint.spec.jsx   10 casos base
-  application.spec.jsx  49 casos adicionales
-```
-
-## Equipo
-
-- Maximiliano Cifuentes: coordinación, catálogo, carrito y documentación.
-- Maximiliano Díaz: formularios, validaciones y gestión de usuarios.
-- Martín Troncoso: panel administrativo, diseño responsivo y pruebas.
-
-## Entrega y repositorio
-
-La pauta exige: enlace público de GitHub, proyecto comprimido, ERS e informe de cobertura. El ZIP incluye código, dist, pruebas, cobertura y documentos; no incluye node_modules. La publicación del repositorio debe realizarse en la cuenta del equipo. No confundir un archivo ZIP local con un repositorio público.
-
-No se requiere GitHub Pages en esta pauta. La presentación individual representa el 60 % de la evaluación; el encargo representa el 40 %. Consultar PRESENTACION.md para la demostración.
+## Reportes administrativos
+Administrador → Reportes: pastel, barras, líneas y dona con datos reales de la API.
+Filtros de 7/30/90 días, actualización y tablas accesibles. Ver docs/REPORTES_ADMINISTRATIVOS.md.

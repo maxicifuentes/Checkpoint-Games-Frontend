@@ -8,7 +8,7 @@ const links = [
 ];
 
 export default function Header() {
-  const { state, dispatch } = useStore();
+  const { state, actions } = useStore();
   const { units } = cartTotals(state.cart, state.products);
   return (
     <header className="site-header sticky-top">
@@ -24,8 +24,8 @@ export default function Header() {
           <div className="navbar-nav ms-auto align-items-xl-center gap-xl-1 mt-3 mt-xl-0">
             {links.map(([to, label]) => <NavLink key={to} to={to} className="nav-link px-3">{label}</NavLink>)}
             {state.session?.tipo !== 'Cliente' && state.session && <NavLink to="/admin" className="nav-link px-3">Panel</NavLink>}
-            {state.session ? (
-              <button className="btn btn-link nav-link px-3 text-start" onClick={() => dispatch({ type: 'LOGOUT' })}>Salir · {state.session.nombre}</button>
+            {state.session?.tipo === 'Cliente' && <NavLink to='/mis-compras' className='nav-link px-3'>Mis compras</NavLink>}{state.session ? (
+              <button className="btn btn-link nav-link px-3 text-start" onClick={actions.logout}>Salir · {state.session.nombre}</button>
             ) : <NavLink to="/login" className="nav-link px-3">Ingresar</NavLink>}
             <NavLink to="/carrito" className="btn btn-cart ms-xl-2 mt-2 mt-xl-0">
               <i className="bi bi-bag" /> Carrito <span className="cart-count">{units}</span>
