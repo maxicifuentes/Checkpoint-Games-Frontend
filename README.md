@@ -35,8 +35,7 @@ La configuración CHROME_BIN permite elegir el navegador de Karma.
 de pruebas. La cobertura medida es 72,21% sentencias y 81,86% líneas; no es 100%.
 `PRESENTACION.md` incluye un guion de demostración de 15 minutos y preguntas.
 
-Repositorio: https://github.com/maxicifuentes/Fullstack
-El paquete local corregido debe publicarse para que el repositorio refleje esta versión.
+Repositorio: https://github.com/maxicifuentes/Checkpoint-Games-Frontend
 
 ## Reportes administrativos
 Administrador → Reportes: pastel, barras, líneas y dona con datos reales de la API.

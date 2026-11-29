@@ -1,415 +1,282 @@
 [
   {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "3. formatea productos gratuitos de forma comprensible",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 7
-  },
-  {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "4. filtra productos por texto y categoría",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 2
-  },
-  {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "1. renderiza un ProductCard con las props recibidas",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 64
-  },
-  {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "5. calcula subtotal, despacho y total del carrito",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 1
-  },
-  {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "6. informa errores en un checkout incompleto",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 1
-  },
-  {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "7. acepta un checkout con datos válidos",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 2
-  },
-  {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "8. actualiza el estado al añadir un producto al carrito",
+    "suite": "Lógica de compra y estado",
+    "caso": "filtra catálogo y valida datos de entrega",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 5
   },
   {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "9. elimina un producto mediante la operación CRUD del reducer",
+    "suite": "Lógica de compra y estado",
+    "caso": "calcula despacho y umbral gratuito",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 1
   },
   {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "10. reacciona a un evento y actualiza el estado del componente",
+    "suite": "Lógica de compra y estado",
+    "caso": "rechaza cantidades inválidas o superiores a existencias",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 30
+    "duracionMs": 4
   },
   {
-    "suite": "Checkpoint Games - cobertura unitaria de componentes y lógica",
-    "caso": "2. realiza renderizado condicional de la etiqueta de descuento",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 6
-  },
-  {
-    "suite": "Checkout y persistencia",
-    "caso": "valida checkout y crea un pedido aprobado vaciando el carrito",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 202
-  },
-  {
-    "suite": "Checkout y persistencia",
-    "caso": "redirige al carrito cuando checkout está vacío",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 16
-  },
-  {
-    "suite": "Checkout y persistencia",
-    "caso": "recupera los datos semilla cuando localStorage contiene JSON inválido",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 22
-  },
-  {
-    "suite": "Checkout y persistencia",
-    "caso": "limpia comuna al cambiar región",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 14
-  },
-  {
-    "suite": "Checkout y persistencia",
-    "caso": "rechaza pago de prueba y conserva el carrito para reintentar",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 41
-  },
-  {
-    "suite": "Reglas de negocio y límites del estado",
-    "caso": "cierra la sesión si se elimina el usuario activo",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 1
-  },
-  {
-    "suite": "Reglas de negocio y límites del estado",
-    "caso": "filtra texto sin distinguir mayúsculas y filtra ofertas",
+    "suite": "Lógica de compra y estado",
+    "caso": "cierre de sesión borra los datos privados",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 0
   },
   {
-    "suite": "Reglas de negocio y límites del estado",
-    "caso": "calcula envío gratis en carrito vacío o subtotal de al menos 50000",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "vendedor no accede a vista restringida /admin",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 0
+    "duracionMs": 261
   },
   {
-    "suite": "Reglas de negocio y límites del estado",
-    "caso": "rechaza cantidades inválidas y superiores al stock al modificar el carrito",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "ignora una sesión local falsificada y elimina datos privados antiguos",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 8
+    "duracionMs": 34
   },
   {
-    "suite": "Reglas de negocio y límites del estado",
-    "caso": "elimina cantidades cero, vacía carrito y conserva acciones desconocidas",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "renueva antes del vencimiento",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 2
+    "duracionMs": 1078
   },
   {
-    "suite": "Reglas de negocio y límites del estado",
-    "caso": "acumula carrito sin superar stock ni aceptar productos inexistentes",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "permite editar usuario real sin recibir ni cambiar contraseña",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 1
+    "duracionMs": 69
   },
   {
-    "suite": "Administración de usuarios y órdenes",
-    "caso": "crea un usuario mediante la API y muestra confirmación",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "checkout anónimo pide autenticación",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 71
+    "duracionMs": 35
   },
   {
-    "suite": "Administración de usuarios y órdenes",
-    "caso": "administrador actualiza una orden mediante la API",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "carga /contacto desde catálogo remoto",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 33
+    "duracionMs": 73
   },
   {
-    "suite": "Administración de usuarios y órdenes",
-    "caso": "valida usuario vacío y correo duplicado y permite cancelar",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "sesión vencida no permanece autenticada",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 36
+    "duracionMs": 58
   },
   {
-    "suite": "Administración de usuarios y órdenes",
-    "caso": "protege la cuenta activa y no permite cambiar su perfil",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "vendedor solo consulta órdenes",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 16
+    "duracionMs": 34
   },
   {
-    "suite": "Administración de usuarios y órdenes",
-    "caso": "vendedor consulta órdenes sin control para cambiar estado",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "carga /nosotros desde catálogo remoto",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 9
+    "duracionMs": 37
   },
   {
-    "suite": "Administración de productos",
-    "caso": "muestra producto administrativo no encontrado",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "carga /ofertas desde catálogo remoto",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 8
+    "duracionMs": 47
   },
   {
-    "suite": "Administración de productos",
-    "caso": "muestra el detalle administrativo para Vendedor",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "permite cambiar estado solo al administrador",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 9
+    "duracionMs": 37
   },
   {
-    "suite": "Administración de productos",
-    "caso": "muestra resumen sin alertas cuando no hay stock crítico",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "401 durante sesión cierra el acceso privado",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 30
+    "duracionMs": 42
   },
   {
-    "suite": "Administración de productos",
-    "caso": "muestra el detalle administrativo para Administrador",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "muestra caída del servidor sin usar catálogo simulado",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 13
+    "duracionMs": 74
   },
   {
-    "suite": "Administración de productos",
-    "caso": "permite cancelar la edición sin guardar cambios",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "muestra detalle de orden al vendedor",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 41
+    "duracionMs": 20
   },
   {
-    "suite": "Administración de productos",
-    "caso": "rechaza códigos de producto duplicados sin distinguir mayúsculas",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "compra envía entrega y total, no tarjeta, y refresca inventario",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 96
+  },
+  {
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "login usa perfil del servidor y logout revoca y limpia vistas",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 48
+  },
+  {
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "vendedor no accede a vista restringida /admin/usuarios",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 23
   },
   {
-    "suite": "Administración de productos",
-    "caso": "deshabilita la compra y el incremento cuando el producto no tiene stock",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "fallo al registrar compra conserva carrito",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 21
+    "duracionMs": 75
   },
   {
-    "suite": "Administración de productos",
-    "caso": "no guarda productos sin código o con stock negativo",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 24
-  },
-  {
-    "suite": "Administración de productos",
-    "caso": "crea, edita y elimina un producto y respeta la cancelación",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 45
-  },
-  {
-    "suite": "Acceso y roles",
-    "caso": "redirige login cuando Cliente ya tiene sesión",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 22
-  },
-  {
-    "suite": "Acceso y roles",
-    "caso": "registra al cliente, evita duplicados y valida campos",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 60
-  },
-  {
-    "suite": "Acceso y roles",
-    "caso": "redirige a login cuando no existe sesión",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 14
-  },
-  {
-    "suite": "Acceso y roles",
-    "caso": "redirige login cuando Administrador ya tiene sesión",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "vendedor no accede a vista restringida /admin/",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 18
   },
   {
-    "suite": "Acceso y roles",
-    "caso": "rechaza credenciales incorrectas y permite iniciar y cerrar sesión",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "registro no persiste contraseña ni token",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 95
+    "duracionMs": 55
   },
   {
-    "suite": "Acceso y roles",
-    "caso": "impide al cliente acceder al panel",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "espera verificación antes de mostrar interfaz privada",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 22
+    "duracionMs": 18
   },
   {
-    "suite": "Acceso y roles",
-    "caso": "impide al vendedor acceder a usuarios o crear productos",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "recupera sesión mediante servidor al recargar sin almacenar token",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 38
+    "duracionMs": 26
   },
   {
-    "suite": "Acceso y roles",
-    "caso": "el vendedor consulta productos sin acciones de modificación",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "cliente no accede a administración",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 16
+    "duracionMs": 18
   },
   {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /desconocida con su encabezado",
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "vendedor no accede a vista restringida /admin/reportes",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 14
+  },
+  {
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "carga /categorias desde catálogo remoto",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 19
+  },
+  {
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "vendedor no accede a vista restringida /admin/productos/nuevo",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 27
+  },
+  {
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "carga /catalogo desde catálogo remoto",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 32
+  },
+  {
+    "suite": "EP3 interfaz y sesiones con contrato de API",
+    "caso": "carga / desde catálogo remoto",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 32
+  },
+  {
+    "suite": "Reportes administrativos",
+    "caso": "excluye canceladas de ventas y unidades, pero las cuenta en el pastel",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 9
+  },
+  {
+    "suite": "Reportes administrativos",
+    "caso": "agrega unidades y limita a cinco productos sin perder el total vendido",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 3
+  },
+  {
+    "suite": "Reportes administrativos",
+    "caso": "filtra días completos, descarta fechas inválidas y futuras y mantiene stock actual",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 3
+  },
+  {
+    "suite": "Reportes administrativos",
+    "caso": "carga gráficos desde la API, permite filtrar y expone tablas accesibles",
+    "aprobado": true,
+    "omitido": false,
+    "duracionMs": 109
+  },
+  {
+    "suite": "Reportes administrativos",
+    "caso": "muestra ceros y doce meses sin producir NaN cuando no hay pedidos",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 5
   },
   {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /producto/1 con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 13
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /producto/9999 con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 8
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "envía el formulario de contacto simulado y limpia el mensaje",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 16
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /contacto con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 11
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /carrito con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 7
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /nosotros con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 10
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /categorias con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 13
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /pago/error con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 7
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /ofertas con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 14
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "filtra el catálogo, muestra estado vacío y permite limpiar",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 39
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza / con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 17
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "renderiza /catalogo con su encabezado",
-    "aprobado": true,
-    "omitido": false,
-    "duracionMs": 18
-  },
-  {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "añade desde detalle y permite cambiar y eliminar cantidades",
+    "suite": "Reportes administrativos",
+    "caso": "no presenta una conexión fallida como cero ventas y permite reintentar",
     "aprobado": true,
     "omitido": false,
     "duracionMs": 52
   },
   {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "mantiene la categoría al navegar desde categorías",
+    "suite": "Contrato HTTP del cliente",
+    "caso": "propaga estado HTTP y notifica sesión inválida",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 18
+    "duracionMs": 3
   },
   {
-    "suite": "Páginas y navegación de la tienda",
-    "caso": "muestra únicamente productos rebajados en ofertas",
+    "suite": "Contrato HTTP del cliente",
+    "caso": "envía cookies y token CSRF en mutaciones",
     "aprobado": true,
     "omitido": false,
-    "duracionMs": 14
+    "duracionMs": 1
   }
 ]
